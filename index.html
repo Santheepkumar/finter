@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-container">
+    
+    <!-- ONBOARDING SCREEN -->
+    <div id="onboarding-screen" class="screen onboarding-screen hidden">
+      <div class="onboarding-card">
+        <div class="logo-area">
+          <div class="logo-icon">🔍</div>
+          <h1>Welcome to Finter</h1>
+          <p>Let's set up your spotlight folder finder</p>
+        </div>
+        
+        <div class="setup-group">
+          <label>Global Shortcut</label>
+          <div class="shortcut-recorder-wrapper">
+            <input type="text" id="ob-shortcut-input" class="shortcut-input" placeholder="Press keys (e.g. Cmd+Shift+F)" readonly>
+            <span class="recording-badge">Press keys</span>
+          </div>
+          <p class="field-desc">The key combination that will toggle Finter from anywhere.</p>
+        </div>
+
+        <div class="setup-group">
+          <label>Search Roots</label>
+          <div class="paths-list-container">
+            <ul id="ob-paths-list" class="paths-list"></ul>
+            <button id="ob-add-path-btn" class="btn btn-secondary">＋ Add Directory</button>
+          </div>
+          <p class="field-desc">Folders that Finter will scan recursively for folder names.</p>
+        </div>
+        <div class="setup-group-row" style="display: flex; gap: 16px;">
+          <div class="setup-group" style="flex: 1;">
+            <label>Search Depth (Levels)</label>
+            <div class="depth-slider-container">
+              <input type="range" id="ob-depth-input" min="1" max="8" value="2">
+              <span id="ob-depth-val" class="val-display">2</span>
+            </div>
+            <p class="field-desc">How deep to go inside subfolders.</p>
+          </div>
+          <div class="setup-group" style="flex: 1.5;">
+            <label>Ignore Folder Names</label>
+            <input type="text" id="ob-ignore-input" class="text-input" value="node_modules, .git, Library, dist, build, .DS_Store, bower_components">
+            <p class="field-desc">Comma-separated names to skip.</p>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button id="ob-start-btn" class="btn btn-primary">Get Started</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN SEARCH SCREEN -->
+    <div id="search-screen" class="screen search-screen">
+      <div class="search-box-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Search folders..." autocomplete="off" spellcheck="false" autofocus>
+        <button id="settings-btn" class="settings-trigger" title="Settings (⌘,)">⚙️</button>
+      </div>
+
+      <div class="indexing-banner hidden" id="indexing-banner">
+        <div class="spinner"></div>
+        <span id="indexing-status-text">Indexing folders...</span>
+      </div>
+
+      <div class="results-wrapper">
+        <div id="results-list" class="results-list">
+          <!-- Dynamically populated results -->
+        </div>
+        <div id="no-results" class="no-results hidden">
+          <div class="no-results-icon">📂</div>
+          <div class="no-results-title">No folders found</div>
+          <div class="no-results-desc">Try checking your search paths or depth settings.</div>
+        </div>
+      </div>
+
+      <div class="footer-bar">
+        <div class="footer-path" id="footer-selected-path">No folder selected</div>
+        <div class="footer-shortcuts">
+          <span class="shortcut-tip"><kbd>⏎</kbd> Open Default</span>
+          <span class="shortcut-tip"><kbd>Tab</kbd> / <kbd>⌘K</kbd> Actions</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS DRAWER OVERLAY -->
+    <div id="actions-overlay" class="overlay actions-overlay hidden">
+      <div class="actions-drawer">
+        <div class="drawer-header">
+          <h3>Open Folder With...</h3>
+          <span class="drawer-desc" id="actions-folder-name">FolderName</span>
+        </div>
+        <ul id="actions-list" class="actions-list">
+          <!-- Dynamically populated actions -->
+        </ul>
+        <div class="drawer-footer">
+          <span>Use <kbd>↑</kbd><kbd>↓</kbd> to select, <kbd>Enter</kbd> to execute, <kbd>Esc</kbd> to cancel</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PANEL OVERLAY (SLIDE OVER) -->
+    <div id="settings-overlay" class="overlay settings-overlay hidden">
+      <div class="settings-sheet">
+        <div class="settings-header">
+          <h2>Settings</h2>
+          <button id="settings-close-btn" class="close-btn">&times;</button>
+        </div>
+        
+        <div class="settings-body">
+          <!-- Shortcut Section -->
+          <div class="settings-section">
+            <h3>Global Toggle Shortcut</h3>
+            <div class="shortcut-recorder-wrapper">
+              <input type="text" id="settings-shortcut-input" class="shortcut-input" placeholder="Press keys" readonly>
+              <span class="recording-badge">Press keys</span>
+            </div>
+            <p class="section-desc">Click and press your desired hotkey combination.</p>
+          </div>
+
+          <!-- Theme Mode Section -->
+          <div class="settings-section">
+            <h3>Theme Mode</h3>
+            <div style="display: flex; gap: 16px; margin-top: 4px; padding: 4px 0;">
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; color: var(--text-main);">
+                <input type="radio" name="settings-theme" value="dark" checked style="cursor: pointer;"> 🌙 Dark
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; color: var(--text-main);">
+                <input type="radio" name="settings-theme" value="light" style="cursor: pointer;"> ☀️ Light
+              </label>
+            </div>
+            <p class="section-desc">Choose between Finter's dark and light appearances.</p>
+          </div>
+
+          <!-- Search Paths Section -->
+          <div class="settings-section">
+            <h3>Search Paths</h3>
+            <div class="paths-list-container">
+              <ul id="settings-paths-list" class="paths-list"></ul>
+              <button id="settings-add-path-btn" class="btn btn-secondary btn-sm">＋ Add Directory</button>
+            </div>
+            <p class="section-desc">Folders containing your workspaces.</p>
+          </div>
+
+          <!-- Search Parameters Section -->
+          <div class="settings-section row-split">
+            <div class="settings-field">
+              <h3>Search Depth</h3>
+              <div class="depth-slider-container">
+                <input type="range" id="settings-depth-input" min="1" max="8" value="3">
+                <span id="depth-val-display" class="val-display">3</span>
+              </div>
+              <p class="section-desc">Directory depth limit during index crawling.</p>
+            </div>
+          </div>
+
+          <!-- Ignored Folders Section -->
+          <div class="settings-section">
+            <h3>Ignored Folders</h3>
+            <input type="text" id="settings-ignore-input" class="text-input" placeholder="node_modules, .git, dist">
+            <p class="section-desc">Comma-separated names of directories to ignore.</p>
+          </div>
+
+          <!-- Suggested Applications (Actions) Section -->
+          <div class="settings-section">
+            <h3>App Suggestions (Actions)</h3>
+            <div class="actions-editor-list" id="actions-editor-list">
+              <!-- Dynamically populated list of actions with edit/delete -->
+            </div>
+            <button id="add-custom-action-btn" class="btn btn-secondary btn-sm">＋ Add Custom Application</button>
+          </div>
+
+          <!-- Index Status & Refresh -->
+          <div class="settings-section status-section">
+            <div class="status-info">
+              <span class="status-label">Index Status:</span>
+              <span id="index-status-badge" class="status-badge">Ready</span>
+            </div>
+            <div class="status-details" id="index-details">0 folders indexed</div>
+            <button id="reindex-btn" class="btn btn-primary btn-block">🔄 Re-index Directories</button>
+            <button id="reset-config-btn" class="btn btn-secondary btn-block" style="margin-top: 8px; border-color: rgba(239, 68, 68, 0.4); color: #f87171;">⚠️ Reset to Defaults</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM ACTION FORM DIALOG (MODAL OVERLAY) -->
+    <div id="action-dialog" class="dialog-overlay hidden">
+      <div class="dialog-card">
+        <h3 id="dialog-title">Add Custom Application</h3>
+        <div class="form-group">
+          <label for="action-name-input">Application Name</label>
+          <input type="text" id="action-name-input" placeholder="e.g. Cursor">
+        </div>
+        <div class="form-group">
+          <label for="action-cmd-input">Terminal Command</label>
+          <input type="text" id="action-cmd-input" placeholder="e.g. open -a Cursor &quot;{path}&quot;">
+          <p class="field-desc">Use <code>{path}</code> as the placeholder for the folder path.</p>
+        </div>
+        <div class="dialog-buttons">
+          <button id="dialog-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button id="dialog-save-btn" class="btn btn-primary">Save Action</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
