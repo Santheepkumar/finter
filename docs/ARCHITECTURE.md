@@ -10,18 +10,18 @@ Finter is designed as a lightweight background daemon process implementing a sec
 
 ```mermaid
 graph TD
-    subgraph Main Process [Main Process (Node.js runtime)]
+    subgraph main_process ["Main Process (Node.js runtime)"]
         M[main.js] -->|Window Manager| W[BrowserWindow]
         M -->|Tray Manager| T[Menu Bar Status Tray]
         M -->|Global Hotkeys| G[globalShortcut]
         M -->|Folder Crawler| C[runCrawl]
     end
     
-    subgraph Preload Bridge [Context Bridge]
+    subgraph preload_bridge ["Context Bridge"]
         P[preload.js]
     end
     
-    subgraph Renderer Process [Renderer Process (HTML5 runtime)]
+    subgraph renderer_process ["Renderer Process (HTML5 runtime)"]
         R[renderer.js] -->|Fuzzy Filter| F[Search Index]
         R -->|Canvas Generator| TR[trayTemplate.png]
         R -->|Layout rendering| DOM[index.html & styles.css]
